@@ -33,6 +33,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Add commit ID to the PDF and viewer links
+        # Browsers and Cloudflare cache these files, so a new link per deploy makes them load the new version
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i "s|mselvan_csa\.pdf\"|mselvan_csa.pdf?v=$v\"|" web/viewer.js
+          sed -i "s|src=\"viewer\.js\"|src=\"viewer.js?v=$v\"|" web/viewer.html
+          grep -q "mselvan_csa.pdf?v=$v" web/viewer.js
+          grep -q "viewer.js?v=$v" web/viewer.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
